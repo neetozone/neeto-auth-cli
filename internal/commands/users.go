@@ -31,7 +31,7 @@ var usersListCmd = &cobra.Command{
 		}
 
 		breadcrumbs := []output.Breadcrumb{
-			{Label: "Invite a new member", Command: "neetoauth users create --email <email> --role <role>"},
+			{Label: "Add a new member", Command: "neetoauth users create --email <email> --role <role>"},
 			{Label: "Remove a member", Command: "neetoauth users delete <email>"},
 		}
 
@@ -42,7 +42,7 @@ var usersListCmd = &cobra.Command{
 
 var usersCreateCmd = &cobra.Command{
 	Use:   "create",
-	Short: "Invite a new team member to the workspace",
+	Short: "Add a team member to the workspace. No email is sent, so tell them yourself",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		c, err := getClient(cmd)
 		if err != nil {
@@ -152,9 +152,9 @@ func init() {
 	usersCmd.AddCommand(usersCreateCmd)
 	usersCreateCmd.Flags().String("email", "", "Member email address")
 	usersCreateCmd.Flags().String("role", "", "Organization role, e.g. owner or non_owner")
-	usersCreateCmd.Flags().String("first-name", "", "Member first name")
-	usersCreateCmd.Flags().String("last-name", "", "Member last name")
-	usersCreateCmd.Flags().StringSlice("app", nil, "Per-app role assignment as name:role (repeatable)")
+	usersCreateCmd.Flags().String("first-name", "", "First name, ignored when a removed member is added again")
+	usersCreateCmd.Flags().String("last-name", "", "Last name, ignored when a removed member is added again")
+	usersCreateCmd.Flags().StringSlice("app", nil, "Per-app role assignment as name:role, e.g. cal:admin (repeatable, names from products list)")
 	usersCreateCmd.Flags().String("json-file", "", "Path to a JSON file with the full user payload")
 	markFlagsRequired(usersCreateCmd, "email", "role")
 	allowJSONFileToSatisfyRequiredFlags(usersCreateCmd)
