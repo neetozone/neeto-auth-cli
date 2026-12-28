@@ -137,15 +137,20 @@ The CLI wraps NeetoAuth's external team-member API
 | Command | Required flags / args | Optional flags | Returns |
 |---|---|---|---|
 | `users list` | — | `--page`, `--page-size` | `{ "data": [{ email, role, first_name, last_name }, …] }` (one entry per **active** workspace member). |
-| `users create` | `--email *`, `--role *` | `--first-name`, `--last-name`, `--app <product>:<role>` (repeatable), `--json-file <path>` | `201 Created` with the newly-invited user as `{ "data": { email, role, first_name, last_name, apps: [...] } }`. Quiet mode emits the email address. |
+| `users create` | `--email *`, `--role *` | `--first-name`, `--last-name`, `--app <product>:<role>` (repeatable), `--json-file <path>` | `201 Created` with the added user as `{ "data": { email, role, first_name, last_name, apps: [...] } }`. Quiet mode emits the email address. |
 | `users delete <email>` | `<email>` (positional) | — | `204 No Content`; the CLI prints `Removed <email> from the workspace.` Quiet mode emits `success`. |
 
 Notes for `users create`:
 - `--role` accepts the workspace-wide role (`owner`, `non_owner`).
 - Each `--app` flag value is `name:role`. Example:
-  `--app neetocal:admin --app neetoform:member`.
+  `--app cal:admin --app form:member`. Take the names from
+  `products list`: they do not start with `neeto`.
 - `--json-file` accepts either `{ "user": { ... } }` or a flat user
   object; CLI flags override file values.
+- No email is sent to the new member. Tell the user to let the person know
+  that they can sign in.
+- Adding the email of a removed member brings that member back. They keep the
+  name they had, and `--first-name` and `--last-name` are ignored.
 - The server rejects creating a duplicate active user — capture the
   error envelope when it does.
 
@@ -180,6 +185,6 @@ Notes for `neetoauth products`:
 2. `neetoauth products list --toon` — discover what apps exist in this
    workspace, which are enabled, and what roles each one exposes.
 3. `neetoauth users list --toon` — see who is already a member.
-4. `neetoauth users create --email new@x.com --role non_owner --app neetocal:admin --quiet`
-   — invite, then read the printed identifier.
+4. `neetoauth users create --email new@x.com --role non_owner --app cal:admin --quiet`
+   — add the member, then read the printed identifier.
 5. `neetoauth users delete new@x.com --quiet` — remove if needed.
